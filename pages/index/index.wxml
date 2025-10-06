@@ -1,0 +1,84 @@
+<!-- 首页 -->
+<view class="container">
+  <!-- 头部区域 -->
+  <view class="header">
+    <view class="welcome">
+      <text class="welcome-title">欢迎使用 Prompt 优化器</text>
+      <text class="welcome-subtitle">AI提示词优化工具，让您的提示更精准</text>
+    </view>
+  </view>
+
+  <!-- 智能提示区域 -->
+  <view class="smart-tips-section" wx:if="{{smartTips.length > 0}}">
+    <smart-tip
+      wx:for="{{smartTips}}"
+      wx:key="tipId"
+      type="{{item.type}}"
+      content="{{item.content}}"
+      actionText="{{item.actionText}}"
+      actionUrl="{{item.actionUrl}}"
+      tipId="{{item.tipId}}"
+      bind:action="onTipAction"
+      bind:close="onTipClose"
+    />
+  </view>
+
+  <!-- 功能卡片区域 -->
+  <view class="features">
+    <view class="feature-card" catchtap="navigateToOptimize">
+      <view class="feature-icon">⚡</view>
+      <view class="feature-content">
+        <text class="feature-title">快速优化</text>
+        <text class="feature-desc">智能优化您的提示词</text>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+
+    <view class="feature-card" catchtap="navigateToTemplates">
+      <view class="feature-icon">📋</view>
+      <view class="feature-content">
+        <text class="feature-title">模板库</text>
+        <text class="feature-desc">丰富的提示词模板</text>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+
+    <view class="feature-card" catchtap="navigateToHistory">
+      <view class="feature-icon">📚</view>
+      <view class="feature-content">
+        <text class="feature-title">历史记录</text>
+        <text class="feature-desc">查看优化历史</text>
+      </view>
+      <view class="feature-arrow">›</view>
+    </view>
+  </view>
+
+  <!-- 快速操作区域 -->
+  <view class="quick-actions">
+    <view class="section-title">快速开始</view>
+    <view class="action-buttons">
+      <button class="action-btn primary" bindtap="startQuickOptimize" hover-class="button-hover">
+        <text class="btn-text">开始优化</text>
+      </button>
+      <button class="action-btn secondary" bindtap="viewTutorial" hover-class="button-hover">
+        <text class="btn-text">使用教程</text>
+      </button>
+    </view>
+  </view>
+
+  <!-- 统计信息 -->
+  <view class="stats">
+    <view class="stat-item">
+      <text class="stat-number">{{stats.optimizedCount}}</text>
+      <text class="stat-label">已优化提示词</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.templateCount}}</text>
+      <text class="stat-label">可用模板</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-number">{{stats.successRate}}%</text>
+      <text class="stat-label">优化成功率</text>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,108 @@
+<!-- 设置页面 -->
+<view class="container">
+  <!-- 头部区域 -->
+  <view class="header">
+    <text class="title">设置</text>
+    <text class="subtitle">个性化配置您的使用体验</text>
+  </view>
+
+  <!-- 基本设置 -->
+  <view class="settings-section">
+    <view class="section-title">基本设置</view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">主题模式</text>
+        <text class="setting-desc">{{theme === 'light' ? '浅色模式' : '深色模式'}}</text>
+      </view>
+      <switch checked="{{theme === 'dark'}}" bindchange="toggleTheme" />
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">自动保存</text>
+        <text class="setting-desc">优化完成后自动保存到历史记录</text>
+      </view>
+      <switch checked="{{autoSave}}" bindchange="toggleAutoSave" />
+    </view>
+
+    <view class="setting-item">
+      <view class="setting-info">
+        <text class="setting-label">默认优化级别</text>
+        <text class="setting-desc">{{getLevelText(defaultLevel)}}</text>
+      </view>
+      <picker
+        range="{{levelOptions}}"
+        range-key="label"
+        value="{{levelIndex}}"
+        bindchange="changeDefaultLevel"
+      >
+        <view class="picker-btn">{{getLevelText(defaultLevel)}} ▼</view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 高级设置 -->
+  <view class="settings-section">
+    <view class="section-title">高级设置</view>
+
+    <view class="setting-item" bindtap="clearCache">
+      <view class="setting-info">
+        <text class="setting-label">清理缓存</text>
+        <text class="setting-desc">清理本地存储的临时数据</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="setting-item" bindtap="exportData">
+      <view class="setting-info">
+        <text class="setting-label">导出数据</text>
+        <text class="setting-desc">导出历史记录和模板数据</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="setting-item" bindtap="resetSettings">
+      <view class="setting-info">
+        <text class="setting-label">恢复默认设置</text>
+        <text class="setting-desc">重置所有设置为默认值</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 关于我们 -->
+  <view class="settings-section">
+    <view class="section-title">关于我们</view>
+
+    <view class="setting-item" bindtap="viewVersion">
+      <view class="setting-info">
+        <text class="setting-label">版本信息</text>
+        <text class="setting-desc">当前版本: {{version}}</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="setting-item" bindtap="viewHelp">
+      <view class="setting-info">
+        <text class="setting-label">使用帮助</text>
+        <text class="setting-desc">查看详细的使用教程</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+
+    <view class="setting-item" bindtap="contactUs">
+      <view class="setting-info">
+        <text class="setting-label">联系我们</text>
+        <text class="setting-desc">反馈问题或建议</text>
+      </view>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 底部信息 -->
+  <view class="footer">
+    <text class="footer-text">Prompt优化器 v{{version}}</text>
+    <text class="footer-text">让AI提示词更精准</text>
+  </view>
+</view>

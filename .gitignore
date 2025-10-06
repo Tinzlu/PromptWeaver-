@@ -1,0 +1,55 @@
+# 微信小程序项目 .gitignore
+
+# 敏感配置文件
+config.js
+.env
+.env.local
+.env.production
+# 注意：app.js中包含API密钥，请确保在生产环境中使用环境变量或安全配置
+
+# 日志文件
+*.log
+logs/
+
+# 运行时数据
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# 依赖目录
+node_modules/
+
+# 可选 npm 缓存目录
+.npm
+
+# 可选 REPL 历史
+.node_repl_history
+
+# 输出目录
+dist/
+build/
+
+# 临时文件
+*.tmp
+*.temp
+
+# IDE 文件
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# 微信开发者工具生成的文件
+project.private.config.json
+
+# 测试覆盖率目录
+coverage/
+
+# 生产环境构建文件
+*.min.js
+*.min.css

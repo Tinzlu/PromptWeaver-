@@ -1,0 +1,143 @@
+<!-- 模板页面 -->
+<view class="container">
+  <!-- 头部区域 -->
+  <view class="header">
+    <text class="title">提示词模板库</text>
+    <text class="subtitle">丰富的AI提示词模板，一键使用</text>
+  </view>
+
+  <!-- 搜索区域 -->
+  <view class="search-section">
+    <view class="search-box">
+      <input
+        class="search-input"
+        placeholder="搜索模板..."
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        bindconfirm="onSearchConfirm"
+      />
+      <text class="search-icon">🔍</text>
+    </view>
+
+    <view class="category-buttons">
+      <view
+        class="category-button {{currentCategory === 'all' ? 'active' : ''}}"
+        bindtap="setCategory"
+        data-category="all"
+      >
+        全部
+      </view>
+      <view
+        class="category-button {{currentCategory === 'writing' ? 'active' : ''}}"
+        bindtap="setCategory"
+        data-category="writing"
+      >
+        写作
+      </view>
+      <view
+        class="category-button {{currentCategory === 'programming' ? 'active' : ''}}"
+        bindtap="setCategory"
+        data-category="programming"
+      >
+        编程
+      </view>
+      <view
+        class="category-button {{currentCategory === 'design' ? 'active' : ''}}"
+        bindtap="setCategory"
+        data-category="design"
+      >
+        设计
+      </view>
+      <view
+        class="category-button {{currentCategory === 'analysis' ? 'active' : ''}}"
+        bindtap="setCategory"
+        data-category="analysis"
+      >
+        分析
+      </view>
+    </view>
+  </view>
+
+  <!-- 模板列表 -->
+  <view class="template-list">
+    <view wx:if="{{filteredTemplates.length === 0}}" class="empty-state">
+      <text class="empty-icon">📋</text>
+      <text class="empty-text">暂无相关模板</text>
+      <text class="empty-desc">尝试调整搜索条件或分类</text>
+    </view>
+
+    <view wx:else class="template-items">
+      <view
+        class="template-item"
+        wx:for="{{filteredTemplates}}"
+        wx:key="id"
+        catchtap="useTemplate"
+        data-template-id="{{item.id}}"
+      >
+        <view class="template-header">
+          <text class="template-title">{{item.title}}</text>
+          <view class="template-tags">
+            <text class="tag category-{{item.category}}">{{getCategoryText(item.category)}}</text>
+            <text class="tag difficulty-{{item.difficulty}}">{{getDifficultyText(item.difficulty)}}</text>
+          </view>
+        </view>
+
+        <view class="template-content">
+          <text class="template-desc">{{item.description}}</text>
+          <text class="template-preview">{{item.content}}</text>
+        </view>
+
+        <view class="template-actions">
+          <text class="action-btn" catchtap="previewTemplate" data-template-id="{{item.id}}">预览</text>
+          <text class="action-btn" catchtap="copyTemplate" data-template-id="{{item.id}}">复制</text>
+          <text class="action-btn primary" catchtap="useTemplate" data-template-id="{{item.id}}">使用</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 模板详情弹窗 -->
+  <view class="template-modal" wx:if="{{showTemplateDetail}}">
+    <view class="modal-mask" bindtap="hideTemplateDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">{{currentTemplate.title}}</text>
+        <text class="modal-close" bindtap="hideTemplateDetail">×</text>
+      </view>
+
+      <view class="modal-body">
+        <view class="template-info">
+          <view class="info-item">
+            <text class="info-label">分类:</text>
+            <text class="info-value">{{getCategoryText(currentTemplate.category)}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">难度:</text>
+            <text class="info-value">{{getDifficultyText(currentTemplate.difficulty)}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">描述:</text>
+            <text class="info-value">{{currentTemplate.description}}</text>
+          </view>
+        </view>
+
+        <view class="template-content-section">
+          <text class="section-title">模板内容</text>
+          <view class="content-box">
+            <text class="template-content-text">{{currentTemplate.content}}</text>
+          </view>
+        </view>
+
+        <view class="usage-tips">
+          <text class="section-title">使用提示</text>
+          <text class="tips-text">{{currentTemplate.usageTips || '根据您的具体需求调整模板中的占位符内容。'}}</text>
+        </view>
+      </view>
+
+      <view class="modal-actions">
+        <button class="modal-btn secondary" bindtap="hideTemplateDetail">关闭</button>
+        <button class="modal-btn primary" bindtap="copyCurrentTemplate">复制</button>
+      </view>
+    </view>
+  </view>
+</view>

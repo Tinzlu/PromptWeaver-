@@ -1,0 +1,138 @@
+<!-- 历史记录页面 -->
+<view class="container">
+  <!-- 头部区域 -->
+  <view class="header">
+    <text class="title">优化历史</text>
+    <text class="subtitle">查看您的提示词优化记录</text>
+  </view>
+
+  <!-- 筛选和操作区域 -->
+  <view class="filter-section">
+    <view class="filter-buttons">
+      <view
+        class="filter-button {{currentFilter === 'all' ? 'active' : ''}}"
+        bindtap="setFilter"
+        data-filter="all"
+      >
+        全部
+      </view>
+      <view
+        class="filter-button {{currentFilter === 'light' ? 'active' : ''}}"
+        bindtap="setFilter"
+        data-filter="light"
+      >
+        轻度
+      </view>
+      <view
+        class="filter-button {{currentFilter === 'standard' ? 'active' : ''}}"
+        bindtap="setFilter"
+        data-filter="standard"
+      >
+        标准
+      </view>
+      <view
+        class="filter-button {{currentFilter === 'advanced' ? 'active' : ''}}"
+        bindtap="setFilter"
+        data-filter="advanced"
+      >
+        深度
+      </view>
+    </view>
+
+    <view class="action-buttons">
+      <text class="action-btn" bindtap="clearHistory">清空</text>
+      <text class="action-btn" bindtap="exportHistory">导出</text>
+    </view>
+  </view>
+
+  <!-- 历史记录列表 -->
+  <view class="history-list">
+    <view wx:if="{{historyList.length === 0}}" class="empty-state">
+      <text class="empty-icon">📚</text>
+      <text class="empty-text">暂无优化记录</text>
+      <text class="empty-desc">开始优化您的第一个提示词吧</text>
+      <button class="empty-btn" bindtap="goToOptimize">开始优化</button>
+    </view>
+
+    <view wx:else class="history-items">
+      <view
+        class="history-item"
+        wx:for="{{historyList}}"
+        wx:key="id"
+        bindtap="viewDetail"
+        data-item="{{item}}"
+      >
+        <view class="item-header">
+          <text class="item-time">{{item.time}}</text>
+          <view class="item-tags">
+            <text class="tag level-{{item.level}}">{{getLevelText(item.level)}}</text>
+            <text class="tag direction-{{item.direction}}">{{getDirectionText(item.direction)}}</text>
+          </view>
+        </view>
+
+        <view class="item-content">
+          <text class="original-text">{{item.originalText}}</text>
+          <text class="optimized-text">{{item.optimizedText}}</text>
+        </view>
+
+        <view class="item-actions">
+          <text class="action-btn" bindtap="copyItem" data-item="{{item}}" catchtap>复制</text>
+          <text class="action-btn" bindtap="deleteItem" data-id="{{item.id}}" catchtap>删除</text>
+          <text class="action-btn" bindtap="reuseItem" data-item="{{item}}" catchtap>复用</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载更多 -->
+  <view wx:if="{{historyList.length > 0 && hasMore}}" class="load-more">
+    <text class="load-more-text" bindtap="loadMore">加载更多</text>
+  </view>
+
+  <!-- 详情弹窗 -->
+  <view class="detail-modal" wx:if="{{showDetail}}">
+    <view class="modal-mask" bindtap="hideDetail"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">优化详情</text>
+        <text class="modal-close" bindtap="hideDetail">×</text>
+      </view>
+
+      <view class="modal-body">
+        <view class="detail-section">
+          <text class="section-title">原始提示词</text>
+          <view class="section-content">
+            <text class="detail-text">{{currentDetail.originalText}}</text>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <text class="section-title">优化结果</text>
+          <view class="section-content">
+            <text class="detail-text">{{currentDetail.optimizedText}}</text>
+          </view>
+        </view>
+
+        <view class="detail-info">
+          <view class="info-item">
+            <text class="info-label">优化级别:</text>
+            <text class="info-value">{{getLevelText(currentDetail.level)}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">优化方向:</text>
+            <text class="info-value">{{getDirectionText(currentDetail.direction)}}</text>
+          </view>
+          <view class="info-item">
+            <text class="info-label">优化时间:</text>
+            <text class="info-value">{{currentDetail.time}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="modal-actions">
+        <button class="modal-btn secondary" bindtap="hideDetail">关闭</button>
+        <button class="modal-btn primary" bindtap="copyDetail">复制结果</button>
+      </view>
+    </view>
+  </view>
+</view>

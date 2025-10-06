@@ -1,0 +1,24 @@
+<!-- 智能提示组件 -->
+<view class="smart-tip {{type}}" wx:if="{{show}}">
+  <view class="tip-content">
+    <view class="tip-icon">
+      <text class="icon" wx:if="{{type === 'info'}}">💡</text>
+      <text class="icon" wx:if="{{type === 'success'}}">✅</text>
+      <text class="icon" wx:if="{{type === 'warning'}}">⚠️</text>
+      <text class="icon" wx:if="{{type === 'suggestion'}}">🎯</text>
+    </view>
+
+    <view class="tip-text">
+      <text class="text-content">{{content}}</text>
+      <text
+        class="action-link"
+        wx:if="{{actionText}}"
+        bindtap="onActionTap"
+      >{{actionText}}</text>
+    </view>
+
+    <view class="tip-close" bindtap="onClose">
+      <text class="close-icon">×</text>
+    </view>
+  </view>
+</view>

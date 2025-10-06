@@ -1,0 +1,398 @@
+<!-- 优化页面 -->
+<view class="container">
+  <!-- 单列布局 -->
+  <view class="single-column-layout">
+    <!-- 输入区域 -->
+    <view class="input-section">
+      <view class="section-header">
+        <text class="section-title">输入原始提示词</text>
+        <view class="header-actions">
+          <text class="char-count">{{inputText.length}}/1000</text>
+          <text
+            class="clear-btn {{inputText ? 'active' : 'disabled'}}"
+            bindtap="clearInput"
+            wx:if="{{inputText}}"
+          >清空</text>
+        </view>
+      </view>
+
+      <textarea
+        class="input-textarea"
+        placeholder="请输入您想要优化的AI提示词..."
+        maxlength="1000"
+        value="{{inputText}}"
+        bindinput="onInputChange"
+        bindfocus="onInputFocus"
+        bindblur="onInputBlur"
+      ></textarea>
+    </view>
+
+    <!-- 优化结果区域 -->
+    <view class="result-section" wx:if="{{optimizedText && !isRealtimeGenerating}}">
+      <view class="section-header">
+        <text class="section-title">优化结果</text>
+        <view class="result-actions">
+          <text class="action-btn" bindtap="copyResult">复制</text>
+          <text class="action-btn" bindtap="saveResult">保存</text>
+          <text class="action-btn clear-result-btn" bindtap="clearResult">清空</text>
+        </view>
+      </view>
+
+      <view class="result-content">
+        <text class="result-text">{{optimizedText}}</text>
+      </view>
+
+      <!-- 优化详情 -->
+      <view class="optimize-details">
+        <view class="detail-item">
+          <text class="detail-label">优化时间:</text>
+          <text class="detail-value">{{optimizeTime}}秒</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">优化级别:</text>
+          <text class="detail-value">{{getLevelText(optimizeLevel)}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">优化方向:</text>
+          <text class="detail-value">{{getDirectionText(optimizeDirection)}}</text>
+        </view>
+        <view class="detail-item">
+          <text class="detail-label">优化引擎:</text>
+          <text class="detail-value">{{engineType === 'default' ? '默认引擎' : '自定义引擎'}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 实时生成区域 -->
+    <view class="realtime-section" wx:if="{{isRealtimeGenerating}}">
+      <view class="section-header">
+        <text class="section-title">AI正在生成...</text>
+        <view class="generating-indicator">
+          <view class="typing-dots">
+            <view class="dot"></view>
+            <view class="dot"></view>
+            <view class="dot"></view>
+          </view>
+        </view>
+      </view>
+
+      <view class="realtime-content">
+        <text class="realtime-text">{{realtimeText}}</text>
+        <view class="typing-cursor" wx:if="{{isRealtimeGenerating}}"></view>
+      </view>
+
+      <view class="generating-progress">
+        <text class="progress-text">AI正在思考中，请稍候...</text>
+      </view>
+    </view>
+
+    <!-- 优化选项 -->
+    <view class="options-section">
+      <view class="section-header">
+        <text class="section-title">优化选项</text>
+      </view>
+
+      <view class="option-group">
+        <text class="option-label">优化级别</text>
+        <view class="option-buttons">
+          <view
+            class="option-button {{optimizeLevel === 'light' ? 'active' : ''}}"
+            bindtap="setOptimizeLevel"
+            data-level="light"
+          >
+            轻度优化
+          </view>
+          <view
+            class="option-button {{optimizeLevel === 'standard' ? 'active' : ''}}"
+            bindtap="setOptimizeLevel"
+            data-level="standard"
+          >
+            标准优化
+          </view>
+          <view
+            class="option-button {{optimizeLevel === 'advanced' ? 'active' : ''}}"
+            bindtap="setOptimizeLevel"
+            data-level="advanced"
+          >
+            深度优化
+          </view>
+        </view>
+      </view>
+
+      <view class="option-group">
+        <text class="option-label">优化方向</text>
+        <view class="option-buttons">
+          <view
+            class="option-button {{optimizeDirection === 'clarity' ? 'active' : ''}}"
+            bindtap="setOptimizeDirection"
+            data-direction="clarity"
+          >
+            清晰度
+          </view>
+          <view
+            class="option-button {{optimizeDirection === 'creativity' ? 'active' : ''}}"
+            bindtap="setOptimizeDirection"
+            data-direction="creativity"
+          >
+            创意性
+          </view>
+          <view
+            class="option-button {{optimizeDirection === 'precision' ? 'active' : ''}}"
+            bindtap="setOptimizeDirection"
+            data-direction="precision"
+          >
+            精准度
+          </view>
+        </view>
+      </view>
+
+      <!-- 优化引擎选择 -->
+      <view class="option-group">
+        <text class="option-label">优化引擎</text>
+        <view class="option-buttons">
+          <view
+            class="option-button {{engineType === 'default' ? 'active' : ''}}"
+            bindtap="selectEngineType"
+            data-engine="default"
+          >
+            默认引擎
+          </view>
+          <view
+            class="option-button {{engineType === 'custom' ? 'active' : ''}} {{isTouristMode ? 'disabled' : ''}}"
+            bindtap="selectEngineType"
+            data-engine="custom"
+            wx:if="{{!isTouristMode}}"
+          >
+            自定义引擎
+          </view>
+          <view
+            class="option-button disabled"
+            wx:if="{{isTouristMode}}"
+          >
+            自定义引擎 (游客模式不可用)
+          </view>
+        </view>
+      </view>
+
+      <!-- 自定义引擎选择 -->
+      <view class="option-group" wx:if="{{engineType === 'custom' && !isTouristMode}}">
+        <text class="option-label">选择AI引擎</text>
+        <view class="engine-buttons">
+          <view
+            class="engine-button {{customEngine === 'deepseek' ? 'active' : ''}}"
+            bindtap="selectCustomEngine"
+            data-engine="deepseek"
+          >
+            DeepSeek
+          </view>
+          <view
+            class="engine-button {{customEngine === 'openai' ? 'active' : ''}}"
+            bindtap="selectCustomEngine"
+            data-engine="openai"
+          >
+            OpenAI
+          </view>
+          <view
+            class="engine-button {{customEngine === 'gemini' ? 'active' : ''}}"
+            bindtap="selectCustomEngine"
+            data-engine="gemini"
+          >
+            Gemini
+          </view>
+          <view
+            class="engine-button {{customEngine === 'zhipu' ? 'active' : ''}}"
+            bindtap="selectCustomEngine"
+            data-engine="zhipu"
+          >
+            智谱AI
+          </view>
+          <view
+            class="engine-button {{customEngine === 'siliconflow' ? 'active' : ''}}"
+            bindtap="selectCustomEngine"
+            data-engine="siliconflow"
+          >
+            SiliconFlow
+          </view>
+          <view
+            class="engine-button {{customEngine === 'custom' ? 'active' : ''}}"
+            bindtap="selectCustomEngine"
+            data-engine="custom"
+          >
+            自定义
+          </view>
+        </view>
+        <view class="engine-config-link">
+          <text class="config-link" bindtap="showEngineConfig">配置API密钥 →</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 优化按钮 -->
+    <view class="action-section">
+      <button
+        class="optimize-btn {{!inputText ? 'disabled' : ''}}"
+        bindtap="startOptimize"
+        disabled="{{!inputText}}"
+        hover-class="button-hover"
+        loading="{{isOptimizing}}"
+      >
+        {{isOptimizing ? '优化中...' : '开始优化'}}
+      </button>
+
+      <!-- 调试按钮 -->
+      <view class="debug-section">
+        <button
+          class="debug-btn"
+          bindtap="testAPI"
+          size="mini"
+        >
+          测试API连接
+        </button>
+        <button
+          class="debug-btn"
+          bindtap="testOpenAIAPI"
+          size="mini"
+          wx:if="{{engineType === 'custom' && customEngine === 'openai'}}"
+        >
+          测试OpenAI
+        </button>
+        <button
+          class="debug-btn"
+          bindtap="validateOpenAIKey"
+          size="mini"
+          wx:if="{{engineType === 'custom' && customEngine === 'openai'}}"
+        >
+          验证密钥
+        </button>
+        <button
+          class="debug-btn"
+          bindtap="switchToDefaultEngine"
+          size="mini"
+          wx:if="{{engineType === 'custom' && customEngine === 'openai'}}"
+        >
+          切换默认引擎
+        </button>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view class="empty-section" wx:if="{{!isRealtimeGenerating && !optimizedText}}">
+      <view class="empty-content">
+        <text class="empty-icon">✨</text>
+        <text class="empty-title">等待优化</text>
+        <text class="empty-desc">输入提示词并点击"开始优化"按钮，AI将在这里生成优化结果</text>
+      </view>
+    </view>
+  </view> <!-- 结束单列布局 -->
+
+  <!-- 加载状态 -->
+  <view class="loading-section" wx:if="{{isOptimizing && !isRealtimeGenerating}}">
+    <view class="loading-content">
+      <view class="loading-spinner"></view>
+      <text class="loading-text">AI正在优化您的提示词...</text>
+      <text class="loading-tip">这可能需要几秒钟时间</text>
+    </view>
+  </view>
+
+  <!-- API配置弹窗 -->
+  <view class="engine-config-modal" wx:if="{{showEngineConfig}}">
+    <view class="config-modal-content">
+      <view class="config-modal-header">
+        <text class="config-modal-title">配置API密钥</text>
+        <text class="config-modal-close" bindtap="hideEngineConfig">×</text>
+      </view>
+
+      <view class="config-modal-body">
+        <!-- 默认引擎提示 -->
+        <view class="config-form-group">
+          <text class="config-label">默认引擎</text>
+          <view class="config-input disabled">使用开发者提供的免费DeepSeek API</view>
+          <text class="config-tip">无需配置，直接使用。如需使用其他AI服务，请配置自定义引擎。</text>
+        </view>
+
+        <!-- 自定义引擎配置 -->
+        <view class="config-form-group">
+          <text class="config-label">DeepSeek API密钥</text>
+          <input
+            class="config-input"
+            placeholder="请输入DeepSeek API密钥"
+            value="{{deepseekApiKey}}"
+            bindinput="onDeepseekApiKeyChange"
+          />
+          <text class="config-tip">获取地址: https://platform.deepseek.com/api_keys</text>
+        </view>
+
+        <view class="config-form-group">
+          <text class="config-label">OpenAI API密钥</text>
+          <input
+            class="config-input"
+            placeholder="请输入OpenAI API密钥"
+            value="{{openaiApiKey}}"
+            bindinput="onOpenaiApiKeyChange"
+          />
+          <text class="config-tip">获取地址: https://platform.openai.com/api-keys</text>
+        </view>
+
+        <view class="config-form-group">
+          <text class="config-label">Gemini API密钥</text>
+          <input
+            class="config-input"
+            placeholder="请输入Gemini API密钥"
+            value="{{geminiApiKey}}"
+            bindinput="onGeminiApiKeyChange"
+          />
+          <text class="config-tip">获取地址: https://makersuite.google.com/app/apikey</text>
+        </view>
+
+        <view class="config-form-group">
+          <text class="config-label">智谱AI API密钥</text>
+          <input
+            class="config-input"
+            placeholder="请输入智谱AI API密钥"
+            value="{{zhipuApiKey}}"
+            bindinput="onZhipuApiKeyChange"
+          />
+          <text class="config-tip">获取地址: https://open.bigmodel.cn/usercenter/apikeys</text>
+        </view>
+
+        <view class="config-form-group">
+          <text class="config-label">SiliconFlow API密钥</text>
+          <input
+            class="config-input"
+            placeholder="请输入SiliconFlow API密钥"
+            value="{{siliconflowApiKey}}"
+            bindinput="onSiliconflowApiKeyChange"
+          />
+          <text class="config-tip">获取地址: https://siliconflow.cn/console/apikey</text>
+        </view>
+
+        <view class="config-form-group">
+          <text class="config-label">自定义API URL</text>
+          <input
+            class="config-input"
+            placeholder="请输入自定义API URL"
+            value="{{customApiUrl}}"
+            bindinput="onCustomApiUrlChange"
+          />
+          <text class="config-tip">请输入兼容OpenAI格式的API地址</text>
+        </view>
+
+        <view class="config-form-group">
+          <text class="config-label">自定义API密钥</text>
+          <input
+            class="config-input"
+            placeholder="请输入自定义API密钥"
+            value="{{customApiKey}}"
+            bindinput="onCustomApiKeyChange"
+          />
+          <text class="config-tip">请输入您的自定义API密钥</text>
+        </view>
+      </view>
+
+      <view class="config-modal-actions">
+        <button class="config-modal-btn secondary" bindtap="hideEngineConfig">取消</button>
+        <button class="config-modal-btn primary" bindtap="saveEngineConfig">保存配置</button>
+      </view>
+    </view>
+  </view>
+</view>
