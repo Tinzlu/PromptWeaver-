@@ -26,7 +26,9 @@
     "useApiHook": true,
     "request": {
       "urlCheck": false,
-      "domainWhiteList": ["api.deepseek.com"]
+      "domainWhiteList": [
+        "api.deepseek.com"
+      ]
     },
     "babelSetting": {
       "ignore": [],
@@ -52,7 +54,7 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.0.0",
-  "appid": "wx2f07c65744b75b2d",
+  "appid": "wx3d83bbdcddcde756",
   "cloudfunctionTemplateRoot": "",
   "miniprogramRoot": ".",
   "projectname": "prompt-optimizer",

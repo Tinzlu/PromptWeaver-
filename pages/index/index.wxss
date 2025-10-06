@@ -95,6 +95,7 @@
 /* 快速操作区域 */
 .quick-actions {
   padding: 0 32rpx 32rpx;
+  margin-top: 32rpx;
 }
 
 .section-title {
@@ -141,7 +142,7 @@
 /* 统计信息 */
 .stats {
   background: #ffffff;
-  margin: 0 32rpx 32rpx;
+  margin: 32rpx 32rpx 32rpx;
   border-radius: 20rpx;
   padding: 32rpx;
   display: flex;
@@ -180,10 +181,11 @@
 
   .quick-actions {
     padding: 0 24rpx 24rpx;
+    margin-top: 24rpx;
   }
 
   .stats {
-    margin: 0 24rpx 24rpx;
+    margin: 24rpx 24rpx 24rpx;
     padding: 24rpx;
   }
 
